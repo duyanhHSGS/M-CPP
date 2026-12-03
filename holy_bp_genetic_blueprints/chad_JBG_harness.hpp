@@ -60,10 +60,10 @@ inline auto make_connected_peptide_from_murdering(int bitch) {
 
 inline auto get_DNA_length(const std::string& face) {
     auto mandible = face.find("Content-Length: ");
-    // if (mandible == std::string::npos) exit_program(); // TODO: chad do whatever chad wants
+    // TODO: do like if (mandible == std::string::npos) exit_program(); // TODO: chad do whatever chad wants
     mandible += 16;
     auto ramus = face.find("\r\n", mandible);
-    auto DNA = face.substr(mandible, ramus - mandible);
+    auto DNA = face.substr(mandible, ramus - mandible);  // should be a number
     return std::stoull(DNA);
 }
 

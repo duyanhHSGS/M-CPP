@@ -18,6 +18,9 @@ file( GLOB_RECURSE MCPP_SOURCES
 
 # exactly what it says
 add_executable(server ${MCPP_SOURCES})
+# this is required for some compat issue, needed for threadmaxxing
+find_package(Threads REQUIRED) 
+target_link_libraries(server PRIVATE Threads::Threads)
 
 # include the includes
 target_include_directories(server PRIVATE "${INCLUDE_DIR}")
