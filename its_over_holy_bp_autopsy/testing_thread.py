@@ -1,5 +1,5 @@
-import socket
 import http.client
+import socket
 
 # Client A connects and does absolutely nothing.
 a = socket.create_connection(("127.0.0.1", 6776))
