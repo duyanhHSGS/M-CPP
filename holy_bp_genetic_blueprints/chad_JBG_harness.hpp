@@ -49,7 +49,8 @@ inline foid puke(
     // it prints [2067-11-11 16:11:02] [INFO] can i get another mango?
     // it prints [2067-11-11 16:11:02] [GENERAL] yo chads!
 }
-
+// TODO: make this shit DEBUG compiled exclusive, fuck it! i want it to be fast later
+// if ndebug, dissapear or something like that
 inline auto& ip_type(ipv4_address& a) {
     return a.sin_family;
 }
