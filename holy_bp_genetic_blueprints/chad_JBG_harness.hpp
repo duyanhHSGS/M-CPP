@@ -7,9 +7,13 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <chrono>
+#include <ctime>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <syncstream>
 
 // holy dicktionary
 using foid = void;
@@ -26,8 +30,24 @@ inline constexpr auto localhost = INADDR_LOOPBACK;    // 0x7f000001 or 127.0.0.1
 inline constexpr auto morphing_address = INADDR_ANY;  // 0.0.0.0
 
 // holy prints
-inline foid puke(const auto& str) {
-    std::cout << str << std::endl;
+inline foid puke(
+    std::string_view message,
+    std::string_view level = "GENERAL") {  // holy compat
+    // use puke("yo chad!")
+    // use puke("yo chad!", "INFO")
+    auto now = std::chrono::system_clock::now();
+    auto time = std::chrono::system_clock::to_time_t(now);
+    std::tm tm{};
+    localtime_r(&time, &tm);
+
+    std::osyncstream(std::cout)  // must use this or gobberish
+        << "[" << std::put_time(&tm, "%F %T") << "] "
+        << "[" << level << "] "
+        << message << '\n';
+
+    // it prints [2067-11-11 16:11:02] [GENERAL] yo chads!
+    // it prints [2067-11-11 16:11:02] [INFO] can i get another mango?
+    // it prints [2067-11-11 16:11:02] [GENERAL] yo chads!
 }
 
 inline auto& ip_type(ipv4_address& a) {
