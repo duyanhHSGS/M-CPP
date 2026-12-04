@@ -1,4 +1,7 @@
 #pragma once
+// this harness is meant to be the bottom food chain of nature
+// this harness imports nothing from the grand project
+// as a loser incelic sub subhuman he is
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -15,6 +18,7 @@ using generic_address = sockaddr;
 using generic_address_address = sockaddr*;  // generic lunix morpher
 inline constexpr auto default_protocol = 0;
 inline constexpr auto failure = -1;
+// inline constexpr auto success = 0; // TODO: i may remove this
 using ipv4_address = sockaddr_in;                     // exactly what it means
 using port_number = in_port_t;                        // port number
 inline constexpr auto localhost = INADDR_LOOPBACK;    // 0x7f000001 or 127.0.0.1
