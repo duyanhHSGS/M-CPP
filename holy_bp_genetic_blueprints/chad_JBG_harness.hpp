@@ -9,6 +9,7 @@
 
 #include <iostream>
 #include <string>
+#include <string_view>
 
 // holy dicktionary
 using foid = void;
@@ -62,13 +63,13 @@ inline auto make_connected_peptide_from_murdering(int bitch) {
     return accept(bitch, nullptr, nullptr);
 }
 
-inline auto get_DNA_length(const std::string& face) {
+inline auto get_DNA_length(std::string_view face) {
     auto mandible = face.find("Content-Length: ");
     // TODO: do like if (mandible == std::string::npos) exit_program(); // TODO: chad do whatever chad wants
     mandible += 16;
     auto ramus = face.find("\r\n", mandible);
     auto DNA = face.substr(mandible, ramus - mandible);  // should be a number
-    return std::stoull(DNA);
+    return std::stoull(std::string{DNA});
 }
 
 // ascend this http chad. TODO.
@@ -78,15 +79,24 @@ inline auto get_DNA_length(const std::string& face) {
 // Content-Type: application/json
 
 // me want chad
-inline bool psl_rating(const std::string& htn, const std::string& chad) {
-    std::string face, frame;
+inline bool psl_rating(std::string_view chad) {
     auto hyoid = chad.find("\r\n\r\n");  // true? htn becomes chad!
-    // finds first \r\n\r\n, before it is face, after it is frame
-    if (hyoid == std::string::npos) return false;
-    face = chad.substr(0, hyoid);    // built in dna cpp 25 max
-    frame = chad.substr(hyoid + 4);  // suicie if you have low hyoid, its not your fault auto DNA_LENGTH = get_DNA_length(frame);
+    // finds first \r\n\r\n,
+    // before it is face, after it is frame
+    if (hyoid == std::string_view::npos) return false;
+    // built in dna cpp 25 max
+    auto face = std::string_view{chad}.substr(0, hyoid);
+    // frame = chad.substr(hyoid + 4);
+    // suicie if you have low hyoid, its not your fault auto DNA_LENGTH = get_DNA_length(frame);
     auto DNA_LENGTH = get_DNA_length(face);
-    return frame.size() >= DNA_LENGTH;
+    return chad.size() - (hyoid + 4) >= DNA_LENGTH;
+}
+
+inline std::string_view look_at_the_frame_of(std::string_view chad) {
+    auto hyoid = chad.find("\r\n\r\n");
+    if (hyoid == std::string_view::npos)
+        return {};
+    return chad.substr(hyoid + 4);
 }
 
 // this shi waits for injection, auto halt here to inject
@@ -95,7 +105,7 @@ inline auto inject_peptides(int peptide, std::string* chad) {
     // chad is the accumulating string
     std::string htn("");  // htn is the recieved string
     ssize_t syringe = static_cast<ssize_t>(0);
-    while (!psl_rating(htn, *chad)) {  // >5 psl = human, else subhuman
+    while (!psl_rating(*chad)) {  // >5 psl = human, else subhuman
         htn.resize(1000);
         syringe = recv(peptide, htn.data(), htn.size(), 0);
         if (syringe <= 0)

@@ -1,4 +1,5 @@
 #include <chad_JBG_harness.hpp>
+#include <hypergamy_me_want_chad_registry.hpp>
 #include <thread>
 
 // the peps is ghk!
@@ -7,15 +8,22 @@ foid retatrutide(int peptide) {
         std::string subhuman;
         auto syringe = inject_peptides(peptide, &subhuman);  // key!
         if (syringe < 1) break;
-        puke("You (subhuman):");
+
+        auto frame = look_at_the_frame_of(subhuman);
+        auto retatrutide_injected_to_belly =
+            annihilate_foid_brutally(frame).dump();
+
         puke(subhuman);
         std::string chad =
             "HTTP/1.1 200 OK\r\n"
-            "Content-Length: 5\r\n"
-            "Content-Type: text/plain\r\n"
-            "\r\n"
-            "CHAD!";                     // do wahtever he wants
-        eject_peptides(peptide, &chad);  // chico!
+            "Content-Type: application/json\r\n"
+            "Content-Length: " +
+            std::to_string(retatrutide_injected_to_belly.size()) +
+            "\r\n\r\n" +
+            retatrutide_injected_to_belly;
+
+        if (eject_peptides(peptide, &chad) <= 0)
+            break;
         // TODO: use if ejected later.
     }
     puke("chad ghosting!");

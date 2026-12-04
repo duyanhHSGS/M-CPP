@@ -52,7 +52,7 @@ inline auto deformed_subhuman(int deformed) {
 }
 
 // i need to parse this fucking hypergamous foid shit so its tfd
-inline auto annihilate_foid_brutally(const std::string& tfd) {
+inline auto annihilate_foid_brutally(std::string_view tfd) {
     // tfd is an http body
 
     // checkmaxxing!
