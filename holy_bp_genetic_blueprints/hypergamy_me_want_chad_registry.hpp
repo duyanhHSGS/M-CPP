@@ -1,10 +1,20 @@
 #pragma once
 
+#include <array>
 #include <chad_JBG_harness.hpp>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <unordered_map>
 
 using jason = nlohmann::json;  // sonion!
+using Handler = jason (*)(const jason&);
+// cpp trick here, handler = pointer to fucktion
+// which returns jason, params are jason.
+// this is new to me as fuck!
+// genericly, its this example
+// jason example(const jason& params) {return air;}
+// handler is a pointer, its value should be random shit 64 bits
+// puke(reinterpret_cast<uint64_t>(some handler here))
 
 // the jason that would be fed to m-cpp is looking like this
 namespace hypergamous_foid {
@@ -24,31 +34,57 @@ namespace humble_HTN {
 
 inline const auto air = jason::object();
 
-inline auto deformed_subhuman(int deformed) {
+struct deformity {
     int code;
-    std::string message;
-    // 1 means deformed
-    // 2 means versioning
-    switch (deformed) {
-        case 1:
-            code = -32700;
-            message = "subhuman is malformed, just give birth to another and hope hes sean o' pry";
-            break;
-        case 2:
-            code = -32600;
-            message = "version is being mogged";
-            break;
-        default:
-            code = -32603;
-            message = "society is far from saving";
-            break;
-    }
+    std::string_view message;
+};
+
+inline constexpr std::array<deformity, 5>
+    deformities{
+        {{-32603, "something explodes! society is far from saving"},
+         {-32700, "subhuman is malformed, just give birth to another and hope hes sean o' pry"},
+         {-32600, "request is being mogged"},
+         {-32601, "there is no such methods!"},
+         {-32602, "params are wrong"}}};
+
+inline auto
+deformed_subhuman(int deformed, const jason& id = nullptr) {
+    if (deformed < 0 || deformed >= deformities.size()) deformed = 0;
+    const auto& deforming = deformities[deformed];
 
     jason sub_subhuman = {
         {"jsonrpc", "2.0"},
-        {"error", {{"code", code}, {"message", message}}},
-        {"id", nullptr}};
+        {"error", {{"code", deforming.code}, {"message", deforming.message}}},
+        {"id", id}};
     return sub_subhuman;
+}
+
+inline jason ping(const jason&) {
+    return air;
+}
+
+inline jason echo(const jason& params) {
+    return params;
+}
+
+// registry of methods, compile time
+inline const std::unordered_map<std::string_view, Handler>
+    registry{
+        {"ping", &ping},  // can use function as a reference now! holy
+        {"echo", &echo}};
+
+inline jason mtn_ascend_to_barely_human(
+    std::string_view method,
+    const jason& id,
+    const jason& params) {
+    auto it = registry.find(method);
+    // there is no method!
+    if (it == registry.end()) return deformed_subhuman(3, id);
+
+    return jason{
+        {"jsonrpc", "2.0"},
+        {"result", it->second(params)},  // call the func, holy iq
+        {"id", id}};
 }
 
 // i need to parse this fucking hypergamous foid shit so its tfd
@@ -86,18 +122,20 @@ inline auto annihilate_foid_brutally(std::string_view tfd) {
           female_android.at("params").is_array()))
         return deformed_subhuman(2);
 
-    const auto& method = female_android["method"];
+    // extracct
+    std::string_view method = female_android["method"].get_ref<const std::string&>();
     const auto& id = female_android["id"];
     auto params = female_android.value("params", air);
-    // return mtn_ascend_to_barely_human(method, id, params);
+
+    return mtn_ascend_to_barely_human(method, id, params);
     // TODO: ascend later! im too tired
 
     // place holder, human starts at statically mtn
     // due to subhumanic lifestyle and wokes
     // its sadly ltn, fuck my entire life
-    jason success = {
-        {"jsonrpc", "2.0"},
-        {"result", 25},  // 25 max!
-        {"id", id}};
-    return success;
+    // jason success = {
+    //     {"jsonrpc", "2.0"},
+    //     {"result", 25},  // 25 max!
+    //     {"id", id}};
+    // return success;
 }
