@@ -4,6 +4,7 @@
 #include <sys/wait.h>
 
 #include <chad_JBG_harness.hpp>
+#include <cstdint>
 
 inline auto replace_bitches_with_gears(auto bitch, auto gear) {
     return dup2(bitch, gear);
@@ -30,6 +31,7 @@ struct MCP_kid {
     pid_t pid;
     int write_fd;
     int read_fd;
+    uint64_t next_id = 1;
 };
 // MCP_kid{-1, -1, -1} for failed androids
 
@@ -89,7 +91,7 @@ inline auto spawn_holy_genetic_kid(const char* path, auto... args) {
         return MCP_kid{kid_id, snipe[1], be_mogged[0]};
     }
 }
-inline auto send_kid_to_female_android(MCP_kid kid, std::string_view chad) {
+inline auto send_kid_to_female_android(MCP_kid& kid, std::string_view chad) {
     auto syringe = static_cast<ssize_t>(0);  // return type of write
     size_t limb_lengthening = 0;             // written bytes
 
@@ -111,7 +113,7 @@ inline bool appeal_rating(std::string_view chad) {
     return true;
 }
 
-inline auto receive_female_android(MCP_kid kid, std::string& chad) {
+inline auto receive_female_android(MCP_kid& kid, std::string& chad) {
     std::string htn("");  // htn is the recieved string
     ssize_t syringe = static_cast<ssize_t>(0);
     while (!appeal_rating(chad)) {  // good appeal = human, else subhuman

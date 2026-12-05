@@ -21,14 +21,14 @@ inline jason make_love_letter_from_oofy_to_scacy() {
     return jason::parse(letter);
 }
 
-inline bool oofy_send_letter(MCP_kid kid, const jason& message) {
+inline bool oofy_send_letter(MCP_kid& kid, const jason& message) {
     auto wire = message.dump();  // to string as jason line like
     wire += '\n';
     auto sent = send_kid_to_female_android(kid, wire);
     return sent == static_cast<ssize_t>(wire.size());
 }
 
-inline jason stacy_receive_letter(MCP_kid kid, std::string& message) {
+inline jason stacy_receive_letter(MCP_kid& kid, std::string& message) {
     auto recieved = receive_female_android(kid, message);
     // if (recieved <= 0) return air;
     if (recieved <= 0) return nullptr;
@@ -36,8 +36,19 @@ inline jason stacy_receive_letter(MCP_kid kid, std::string& message) {
     return jason::parse(mango, nullptr, false);
 }
 
-inline bool initialize_mcp(MCP_kid kid, std::string& message) {
+inline bool check_the_letter_if_its_ltn(const jason& message, uint64_t id) {
+    // general generic genetic mcp response
+    if (!message.is_object() || !message.contains("id")) return false;
+    if (!(message["id"] == id)) return false;
+    if (!message.contains("result") || !message.at("result").is_object()) return false;
+    if (!message.contains("jsonrpc") || message.at("jsonrpc") != "2.0") return false;
+    if (message.contains("error")) return false;
+    return true;
+}
+
+inline bool initialize_mcp(MCP_kid& kid, std::string& message) {
     auto letter = make_love_letter_from_oofy_to_scacy();
+    letter["id"] = kid.next_id++;
     if (!oofy_send_letter(kid, letter)) return false;
     auto response = stacy_receive_letter(kid, message);
 
@@ -58,11 +69,7 @@ inline bool initialize_mcp(MCP_kid kid, std::string& message) {
     // }
 
     // validation logic fuck i have to use my iq, i hate using a brain
-    if (!response.is_object() || !response.contains("id")) return false;
-    if (!(response["id"] == letter["id"])) return false;
-    if (!response.contains("result")) return false;
-    if (!response.contains("jsonrpc") || response.at("jsonrpc") != "2.0") return false;
-    if (response.contains("error")) return false;
+    if (!check_the_letter_if_its_ltn(response, letter["id"].get<uint64_t>())) return false;
 
     const auto& result = response["result"];
     // must look like this
@@ -75,8 +82,6 @@ inline bool initialize_mcp(MCP_kid kid, std::string& message) {
     //     "name": "TestServer",
     //     "version": "1.0"
     // }
-    if (!result.is_object())
-        return false;
     if (!result.contains("protocolVersion") || result.at("protocolVersion") != "2025-11-25") return false;
     if (!result.contains("capabilities") || !result.at("capabilities").is_object()) return false;
     if (!result.contains("serverInfo") || !result.at("serverInfo").is_object()) return false;
@@ -92,4 +97,67 @@ inline bool initialize_mcp(MCP_kid kid, std::string& message) {
         {"jsonrpc", "2.0"},
         {"method", "notifications/initialized"}};
     return oofy_send_letter(kid, wedding);
+}
+
+inline jason check_fridge_for_gears(MCP_kid& kid, std::string& fridge) {
+    const auto id = kid.next_id++;
+    const jason fridge_opening = {
+        {"jsonrpc", "2.0"},
+        {"id", id},
+        {"method", "tools/list"}};
+    if (!oofy_send_letter(kid, fridge_opening)) return nullptr;
+    auto response = stacy_receive_letter(kid, fridge);
+    // fucking validate again... i hate this!
+    if (!check_the_letter_if_its_ltn(response, id)) return nullptr;
+    // parsing shits
+    // return response;
+    const auto& result = response["result"];
+
+    if (!result.contains("tools") || !result["tools"].is_array())
+        return nullptr;
+
+    return result["tools"];
+    // comprenehsive of a tool example:
+    // {
+    // "name": "harvest_mango",
+    // "title": "Mango Harvester",
+    // "description": "Harvest mangoes from the garden",
+    // "inputSchema": {
+    //     "type": "object",
+    //     "properties": {
+    //         "amount": {
+    //             "type": "integer",
+    //             "minimum": 1,
+    //             "maximum": 100
+    //         },
+    //         "ripe_only": {
+    //             "type": "boolean",
+    //             "default": true
+    //         }
+    //     },
+    //     "required": ["amount"],
+    //     "additionalProperties": false
+    // },
+    // "outputSchema": {
+    //     "type": "object",
+    //     "properties": {
+    //         "harvested": {
+    //             "type": "integer"
+    //         }
+    //     },
+    //     "required": ["harvested"]
+    // },
+    // "annotations": {
+    //     "readOnlyHint": false,
+    //     "destructiveHint": false,
+    //     "idempotentHint": false,
+    //     "openWorldHint": false
+    // },
+    // "execution": {
+    //     "taskSupport": "forbidden"
+    // }}
+
+    // the code should just fucking
+    // return response["result"]["tools"];
+    // but life is hard man.
 }
