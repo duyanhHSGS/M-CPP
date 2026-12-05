@@ -22,8 +22,8 @@ inline auto start_female_android(
 }  // holy iq
 
 // i am crying, poor ineffa
-[[noreturn]] inline auto euthanize_female_android() {
-    return _exit(127);
+[[noreturn]] inline void euthanize_female_android() {
+    _exit(127);
 }
 
 struct MCP_kid {
@@ -33,7 +33,7 @@ struct MCP_kid {
 };
 // MCP_kid{-1, -1, -1} for failed androids
 
-inline auto spawn_holy_genetic_kid(const char* path) {
+inline auto spawn_holy_genetic_kid(const char* path, auto... args) {
     int snipe[2];
     // m-cpp writes [1], kid reads [0], mcpp mogs kid
     int be_mogged[2];
@@ -78,7 +78,7 @@ inline auto spawn_holy_genetic_kid(const char* path) {
         close(snipe[0]);
         close(be_mogged[1]);
 
-        start_female_android(path);
+        start_female_android(path, args...);
         euthanize_female_android();
     } else {
         // chad

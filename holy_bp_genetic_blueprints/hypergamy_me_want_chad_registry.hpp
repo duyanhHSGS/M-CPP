@@ -49,7 +49,7 @@ inline constexpr std::array<deformity, 5>
 
 inline auto
 deformed_subhuman(int deformed, const jason& id = nullptr) {
-    if (deformed < 0 || deformed >= deformities.size()) deformed = 0;
+    if (deformed < 0 || static_cast<std::size_t>(deformed) >= deformities.size()) deformed = 0;
     const auto& deforming = deformities[deformed];
 
     jason sub_subhuman = {
