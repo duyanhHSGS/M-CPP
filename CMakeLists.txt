@@ -17,13 +17,22 @@ file( GLOB_RECURSE MCPP_SOURCES
     CONFIGURE_DEPENDS "${SRC_DIR}/*.cpp")
 
 # exactly what it says
-add_executable(server ${MCPP_SOURCES})
+add_executable(m-cpp ${MCPP_SOURCES})
+
 # this is required for some compat issue, needed for threadmaxxing
-find_package(Threads REQUIRED) 
-target_link_libraries(server PRIVATE Threads::Threads)
+find_package(Threads REQUIRED)
+# find json first, fetch if missing
+find_package(nlohmann_json QUIET CONFIG)
+# auto fetch for you, norallu its installed alr when installing full c dev tools
+if(NOT nlohmann_json_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(nlohmann_json URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz TLS_VERIFY ON)
+    FetchContent_MakeAvailable(nlohmann_json)
+endif()
+target_link_libraries(m-cpp PRIVATE Threads::Threads nlohmann_json::nlohmann_json)
 
 # include the includes
-target_include_directories(server PRIVATE "${INCLUDE_DIR}")
+target_include_directories(m-cpp PRIVATE "${INCLUDE_DIR}")
 
 # testing! it means surgerymaxxing (autopsy only, not implants sadly)
 if(BUILD_TESTING)

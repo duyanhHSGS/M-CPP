@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
     // the sugpipe broken pipe, ignore signal is needed
     // security man
     if (argc != 2) {
-        puke("Use like this: server <config.json>", "ERROR");
+        puke("Use like this: m-cpp <config.json>", "ERROR");
         return 1;
     }
     const auto config = load_config(argv[1]);
