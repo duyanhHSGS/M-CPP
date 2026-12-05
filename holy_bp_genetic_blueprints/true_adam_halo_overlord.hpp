@@ -369,18 +369,19 @@ inline jason inject_ghk_from_mcpp_to_bro(uint64_t id, std::string_view gear, con
         {"params", {{"name", gear}, {"arguments", arguments}}}};
 }
 
-inline jason ping_bro(MCP_server& bro) {
-    std::lock_guard guard(*bro.loyalty);  // 1 thread at a time can ping bugg bro
-
+inline jason call_gear(MCP_server& bro, std::string_view gear, const jason& arguments) {
+    std::lock_guard guard(*bro.loyalty);  // needed for chad!
+    // as 1000 foids vs loyalty
     const auto id = bro.kid.next_id++;
-    const jason request{
-        {"jsonrpc", "2.0"},
-        {"id", id},
-        {"method", "ping"}};
+
+    // build it, from jason just be gay
+    // to mcpp style
+    auto request = inject_ghk_from_mcpp_to_bro(id, gear, arguments);
     if (!oofy_send_letter(bro.kid, request))
         return nullptr;
+
     auto response = stacy_receive_letter(bro.kid, bro.chad);
     if (!check_the_letter_if_its_ltn(response, id))
         return nullptr;
     return response["result"];
-}  // TODO: if debug, or remove this
+}

@@ -14,5 +14,9 @@
                 "example_mcp_servers/tts.py"
             ]
         }
-    }
+    },
+    "allowed_tools": [
+        "counter.get_accutane_10mg_count",
+        "tts.speak1"
+    ]
 }

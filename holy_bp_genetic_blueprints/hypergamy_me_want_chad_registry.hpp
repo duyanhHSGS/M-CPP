@@ -69,13 +69,23 @@ inline jason echo(const jason& params) {
 inline jason tools_list(const jason&) {
     return jason{{"tools", pack_gears_together()}};
 }
+// legendary code! many many wrappers, exhausting validation cope
+inline jason tools_call(const jason& params) {
+    auto* bro = authorized_gear_owner(params);
+    if (bro == nullptr) return nullptr;  // fuck
+    const auto& name = params["name"].get_ref<const std::string&>();
+    auto gear = std::string_view{name}.substr(name.find('.') + 1);
+    auto arguments = params.value("arguments", jason::object());
+    return call_gear(*bro, gear, arguments);
+}
 
 // registry of methods, compile time
 inline const std::unordered_map<std::string_view, Handler>
     registry{
         {"ping", &ping},  // can use function as a reference now! holy
         {"echo", &echo},
-        {"tools/list", &tools_list}};
+        {"tools/list", &tools_list},
+        {"tools/call", &tools_call}};
 
 inline jason mtn_ascend_to_barely_human(
     std::string_view method,
