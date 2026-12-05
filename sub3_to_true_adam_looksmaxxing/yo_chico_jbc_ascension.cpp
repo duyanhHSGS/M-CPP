@@ -26,7 +26,7 @@ foid retatrutide(int peptide) {
             "\r\n\r\n" +
             retatrutide_injected_to_belly;
 
-        if (eject_peptides(peptide, &chad) <= 0) {
+        if (eject_peptides(peptide, chad) <= 0) {
             puke("ejection failed!", "ERROR");
             break;
         }

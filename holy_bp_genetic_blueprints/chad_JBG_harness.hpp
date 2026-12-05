@@ -127,7 +127,7 @@ inline auto inject_peptides(int peptide, std::string* chad) {
     std::string htn("");  // htn is the recieved string
     ssize_t syringe = static_cast<ssize_t>(0);
     while (!psl_rating(*chad)) {  // >5 psl = human, else subhuman
-        htn.resize(1000);
+        htn.resize(4096);
         syringe = recv(peptide, htn.data(), htn.size(), 0);
         if (syringe <= 0)
             return syringe;
@@ -138,7 +138,7 @@ inline auto inject_peptides(int peptide, std::string* chad) {
     return syringe;
 }
 
-inline ssize_t eject_peptides(int peptide, std::string* chad) {
+inline ssize_t eject_peptides(int peptide, std::string_view chad) {
     // cant use auto return type sad! there is failure (int) and ssize t, how jesus
     auto syringe = static_cast<ssize_t>(0);  // tje return type of send(...)
     // this syring should equals 0 please.
@@ -146,8 +146,8 @@ inline ssize_t eject_peptides(int peptide, std::string* chad) {
     // puke("holy ejection! ejected:");
     // puke(*chad);
     // probem: tcp is complete bullshit, it may not send all of it!
-    while (limb_lengthening < chad->size()) {  // 1 char may = 1 byte, hopefullyl
-        syringe = send(peptide, chad->data() + limb_lengthening, chad->size() - limb_lengthening, 0);
+    while (limb_lengthening < chad.size()) {  // 1 char may = 1 byte, hopefullyl
+        syringe = send(peptide, chad.data() + limb_lengthening, chad.size() - limb_lengthening, 0);
         // send bytes from what was sent before! so plus limb lengthening
         // send what was remaining, so it minus limb, wow, holy height
         if (syringe <= 0) return static_cast<ssize_t>(failure);  // TODO: handle it differently
