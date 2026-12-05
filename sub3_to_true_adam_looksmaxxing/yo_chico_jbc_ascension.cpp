@@ -47,6 +47,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     const auto config = load_config(argv[1]);
+    if (!load_legal_gears(config)) {
+        puke("the gears are illegal!", "ERROR");
+        return 1;
+    }
     if (!register_bp_club(config)) {
         puke("BP clup shut down by sir principle!", "ERROR");
         return 1;

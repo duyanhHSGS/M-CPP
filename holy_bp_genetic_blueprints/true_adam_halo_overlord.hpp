@@ -1,8 +1,11 @@
 #pragma once
 
 #include <fstream>
+#include <memory>
+#include <mutex>
 #include <nlohmann/json.hpp>
 #include <oofy_doofy_mango_stdio_messenger.hpp>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -12,10 +15,107 @@ struct MCP_server {
     MCP_kid kid;
     std::string chad = "";
     jason gears = nullptr;
+    std::unique_ptr<std::mutex> loyalty = std::make_unique<std::mutex>();
+    // this ensures 1 thread at a time, optional
 };
 
-inline std::vector<MCP_server> servers;
+inline std::vector<MCP_server> servers;  // TODO: use hashing
+inline std::unordered_set<std::string> allowed_gears;
 
+// load the legal gears! from file, this is intended to not being dynamic
+// i want it i make it.
+inline bool load_legal_gears(const jason& config) {
+    if (!config.is_object())
+        return false;
+    std::unordered_set<std::string> legal;
+    // i fucking hate validation, it solves small and long ass
+    if (config.contains("allowed_tools")) {
+        const auto& gears = config.at("allowed_tools");
+        if (!gears.is_array())
+            return false;
+        for (const auto& gear : gears) {
+            if (!gear.is_string())
+                return false;
+            const auto& name = gear.get_ref<const std::string&>();
+            if (name.empty())
+                return false;
+            // actual code. how ironic
+            legal.insert(name);
+        }
+    }
+
+    allowed_gears = std::move(legal);
+    return true;
+}
+
+inline bool gear_is_allowed(const std::string& name) {
+    return allowed_gears.contains(name);
+}
+
+inline bool valid_gear_buying(const jason& params) {
+    // its not even coding yet! this is not coding at all
+    if (!params.is_object())
+        return false;
+    if (!params.contains("name") ||
+        !params["name"].is_string())
+        return false;
+    if (params.contains("arguments") &&
+        !params["arguments"].is_object())
+        return false;
+    // its not even real i am
+    return true;
+}
+
+inline auto find_bro_with(std::string_view name) {
+    for (auto& bro : servers) {
+        if (bro.name == name)
+            return &bro;
+    }
+    return static_cast<MCP_server*>(nullptr);  // fucking "auto"
+}
+
+inline bool bro_has_gear(const MCP_server& bro, std::string_view name) {
+    for (const auto& gear : bro.gears) {
+        if (gear["name"].get_ref<const std::string&>() == name)
+            return true;
+    }  // TODO: better use hashmaps
+    return false;
+}
+
+inline MCP_server* who_owns_this_gear_question_mark(std::string_view name) {
+    // this was fed, for example: bro1.ascend
+    // ideally the function return address of bro1
+    auto dot = name.find('.');
+    if (dot == std::string_view::npos)
+        return nullptr;
+    auto bro_name = name.substr(0, dot);
+    auto gear = name.substr(dot + 1);
+    if (bro_name.empty() || gear.empty())
+        return nullptr;
+
+    auto* bro = find_bro_with(bro_name);
+    if (bro == nullptr)
+        return nullptr;
+    if (!bro_has_gear(*bro, gear))
+        return nullptr;
+
+    return bro;
+}
+
+inline MCP_server* authorized_gear_owner(const jason& params) {
+    if (!valid_gear_buying(params))
+        return nullptr;
+
+    const auto& name = params["name"].get_ref<const std::string&>();
+    auto* bro = who_owns_this_gear_question_mark(name);
+    // bro has the gear!
+    if (bro == nullptr)
+        return nullptr;
+    if (!gear_is_allowed(name))
+        return nullptr;
+    // actual code
+    return bro;
+}
 inline jason load_config(const std::string& path) {
     std::ifstream file(path);  // input file stream
     if (!file) return nullptr;
@@ -136,7 +236,12 @@ inline jason check_fridge_for_gears(MCP_kid& kid, std::string& fridge) {
 
     if (!result.contains("tools") || !result["tools"].is_array())
         return nullptr;
+    const auto& gears = result["tools"];
 
+    for (const auto& gear : gears) {
+        if (!gear.is_object() || !gear.contains("name") || !gear["name"].is_string())
+            return nullptr;
+    }  // the square root of "rope" is string
     return result["tools"];
     // comprenehsive of a tool example:
     // {
@@ -255,3 +360,27 @@ inline bool register_bp_club(const jason& config) {
     }
     return true;
 }
+
+inline jason inject_ghk_from_mcpp_to_bro(uint64_t id, std::string_view gear, const jason& arguments) {
+    return jason{
+        {"jsonrpc", "2.0"},
+        {"id", id},
+        {"method", "tools/call"},
+        {"params", {{"name", gear}, {"arguments", arguments}}}};
+}
+
+inline jason ping_bro(MCP_server& bro) {
+    std::lock_guard guard(*bro.loyalty);  // 1 thread at a time can ping bugg bro
+
+    const auto id = bro.kid.next_id++;
+    const jason request{
+        {"jsonrpc", "2.0"},
+        {"id", id},
+        {"method", "ping"}};
+    if (!oofy_send_letter(bro.kid, request))
+        return nullptr;
+    auto response = stacy_receive_letter(bro.kid, bro.chad);
+    if (!check_the_letter_if_its_ltn(response, id))
+        return nullptr;
+    return response["result"];
+}  // TODO: if debug, or remove this
