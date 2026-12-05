@@ -5,9 +5,23 @@
 
 #include <chad_JBG_harness.hpp>
 #include <cstdint>
+#include <string>
+#include <vector>
 
 inline auto replace_bitches_with_gears(auto bitch, auto gear) {
     return dup2(bitch, gear);
+}
+
+// small helper
+inline auto make_argv(std::string& path, std::vector<std::string>& args) {
+    std::vector<char*> argv;
+    argv.reserve(args.size() + 2);  // must be! the exe and the null ptr terminating
+    argv.push_back(path.data());    // this is the exe
+    for (auto& arg : args) {
+        argv.push_back(arg.data());  // this is the middle meat
+    }
+    argv.push_back(nullptr);  // this is the null
+    return argv;
 }
 
 // female android >> 100 foids
@@ -16,10 +30,9 @@ inline auto replace_bitches_with_gears(auto bitch, auto gear) {
 // tfd project will execute this, solving society
 inline auto start_female_android(
     //  std::string_view path, // i cant abuse it anymore, fuck linux
-    const char* path,
-    auto... args) {
-    return execl(
-        path, path, args..., static_cast<char*>(nullptr));
+    const std::string& path,
+    const std::vector<char*>& argv) {
+    return execv(path.c_str(), argv.data());
 }  // holy iq
 
 // i am crying, poor ineffa
@@ -35,7 +48,8 @@ struct MCP_kid {
 };
 // MCP_kid{-1, -1, -1} for failed androids
 
-inline auto spawn_holy_genetic_kid(const char* path, auto... args) {
+inline auto spawn_holy_genetic_kid(std::string& path, std::vector<std::string>& args) {
+    auto argv = make_argv(path, args);
     int snipe[2];
     // m-cpp writes [1], kid reads [0], mcpp mogs kid
     int be_mogged[2];
@@ -80,7 +94,7 @@ inline auto spawn_holy_genetic_kid(const char* path, auto... args) {
         close(snipe[0]);
         close(be_mogged[1]);
 
-        start_female_android(path, args...);
+        start_female_android(path, argv);
         euthanize_female_android();
     } else {
         // chad

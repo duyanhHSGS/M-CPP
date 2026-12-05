@@ -1,4 +1,5 @@
 #include <chad_JBG_harness.hpp>
+#include <csignal>
 #include <hypergamy_me_want_chad_registry.hpp>
 #include <thread>
 
@@ -37,6 +38,21 @@ foid retatrutide(int peptide) {
 }
 
 int main(int argc, char* argv[]) {
+    std::signal(SIGPIPE, SIG_IGN);
+    // tje mcp subprocess can exit, it kills the fucking school
+    // the sugpipe broken pipe, ignore signal is needed
+    // security man
+    if (argc != 2) {
+        puke("Use like this: server <config.json>", "ERROR");
+        return 1;
+    }
+    const auto config = load_config(argv[1]);
+    if (!register_bp_club(config)) {
+        puke("BP clup shut down by sir principle!", "ERROR");
+        return 1;
+    }
+    puke("MCP servers registered! wellcome to BP brothers", "INFO");
+
     auto bitch = make_house_for_human_trafficing_at_port(6776);  // 67!
     if (bitch == failure) return reinterpret_cast<int64_t>("foid dies! i hate them");
     puke("port 6776 (*angry bird emoji listening)", "INFO");

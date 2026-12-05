@@ -1,10 +1,12 @@
 #pragma once
 
-#include <hypergamy_me_want_chad_registry.hpp>
+#include <fstream>
+#include <nlohmann/json.hpp>
 #include <oofy_doofy_mango_stdio_messenger.hpp>
 #include <utility>
 #include <vector>
 
+using jason = nlohmann::json;
 struct MCP_server {
     std::string name;
     MCP_kid kid;
@@ -13,6 +15,14 @@ struct MCP_server {
 };
 
 inline std::vector<MCP_server> servers;
+
+inline jason load_config(const std::string& path) {
+    std::ifstream file(path);  // input file stream
+    if (!file) return nullptr;
+    auto config = jason::parse(file, nullptr, false);  // this is fucking hack!
+    if (config.is_discarded()) return nullptr;
+    return config;
+}
 
 inline jason make_love_letter_from_oofy_to_scacy() {
     // hopefully the hypergamous foid accepts bro!
@@ -173,8 +183,8 @@ inline jason check_fridge_for_gears(MCP_kid& kid, std::string& fridge) {
     // but life is hard man.
 }
 
-inline bool welcome_to_bp_brother(std::string name, const char* path, auto... args) {
-    MCP_server bro{name, spawn_holy_genetic_kid(path, args...)};
+inline bool welcome_to_bp_brother(const std::string& name, std::string& path, std::vector<std::string>& args) {
+    MCP_server bro{name, spawn_holy_genetic_kid(path, args)};
 
     if (bro.kid.pid <= 0) return false;
     if (!initialize_mcp(bro.kid, bro.chad)) {
@@ -201,4 +211,47 @@ inline jason pack_gears_together() {
     }
 
     return pack;
+}
+
+inline bool register_bp_club(const jason& config) {
+    // validation shits, better end yourself than coding this shit
+    if (!config.is_object() || !config.contains("mcpServers")) return false;
+    const auto& club = config.at("mcpServers");
+    if (!club.is_object()) return false;
+    for (const auto& [name, bro] : club.items()) {
+        if (name.empty() || name.find('.') != std::string::npos) return false;
+        if (!bro.is_object() || !bro.contains("command") ||
+            !bro.at("command").is_string() ||
+            !bro.contains("args") ||
+            !bro.at("args").is_array())
+            return false;
+
+        // command exists!
+        const auto& command = bro.at("command").get_ref<const std::string&>();
+        if (command.empty() || command.find('\0') != std::string::npos) return false;
+        for (const auto& arg : bro.at("args")) {
+            if (!arg.is_string() ||
+                arg.get_ref<const std::string&>().find('\0') != std::string::npos)
+                return false;
+        }
+        for (const auto& existing : servers) {
+            if (existing.name == name) return false;
+        }
+    }
+
+    // welcome all brothers. and what the fuck are you doing
+    const auto original_size = servers.size();
+    // ascend with mog academy idiot
+    for (const auto& [name, bro] : club.items()) {
+        auto path = bro.at("command").get<std::string>();
+        auto args = bro.at("args").get<std::vector<std::string>>();
+        if (!welcome_to_bp_brother(name, path, args)) {
+            while (servers.size() > original_size) {
+                ground_kid(servers.back().kid);
+                servers.pop_back();
+            }
+            return false;
+        }
+    }
+    return true;
 }

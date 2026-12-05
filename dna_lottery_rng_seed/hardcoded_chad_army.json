@@ -1,0 +1,18 @@
+{
+    "mcpServers": {
+        "counter": {
+            "command": ".venv-linux/bin/python",
+            "args": [
+                "-B",
+                "example_mcp_servers/counter.py"
+            ]
+        },
+        "tts": {
+            "command": ".venv-linux/bin/python",
+            "args": [
+                "-B",
+                "example_mcp_servers/tts.py"
+            ]
+        }
+    }
+}

@@ -3,10 +3,9 @@
 #include <array>
 #include <chad_JBG_harness.hpp>
 #include <iostream>
-#include <nlohmann/json.hpp>
+#include <true_adam_halo_overlord.hpp>
 #include <unordered_map>
 
-using jason = nlohmann::json;  // sonion!
 using Handler = jason (*)(const jason&);
 // cpp trick here, handler = pointer to fucktion
 // which returns jason, params are jason.
@@ -67,11 +66,16 @@ inline jason echo(const jason& params) {
     return params;
 }
 
+inline jason tools_list(const jason&) {
+    return jason{{"tools", pack_gears_together()}};
+}
+
 // registry of methods, compile time
 inline const std::unordered_map<std::string_view, Handler>
     registry{
         {"ping", &ping},  // can use function as a reference now! holy
-        {"echo", &echo}};
+        {"echo", &echo},
+        {"tools/list", &tools_list}};
 
 inline jason mtn_ascend_to_barely_human(
     std::string_view method,
