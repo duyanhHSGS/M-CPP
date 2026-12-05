@@ -2,6 +2,17 @@
 
 #include <hypergamy_me_want_chad_registry.hpp>
 #include <oofy_doofy_mango_stdio_messenger.hpp>
+#include <utility>
+#include <vector>
+
+struct MCP_server {
+    std::string name;
+    MCP_kid kid;
+    std::string chad = "";
+    jason gears = nullptr;
+};
+
+inline std::vector<MCP_server> servers;
 
 inline jason make_love_letter_from_oofy_to_scacy() {
     // hopefully the hypergamous foid accepts bro!
@@ -160,4 +171,34 @@ inline jason check_fridge_for_gears(MCP_kid& kid, std::string& fridge) {
     // the code should just fucking
     // return response["result"]["tools"];
     // but life is hard man.
+}
+
+inline bool welcome_to_bp_brother(std::string name, const char* path, auto... args) {
+    MCP_server bro{name, spawn_holy_genetic_kid(path, args...)};
+
+    if (bro.kid.pid <= 0) return false;
+    if (!initialize_mcp(bro.kid, bro.chad)) {
+        ground_kid(bro.kid);
+        return false;
+    }
+
+    if ((bro.gears = check_fridge_for_gears(bro.kid, bro.chad)).is_null()) {
+        ground_kid(bro.kid);
+        return false;
+    }  // holy wrap iq, it should be an array, alr checked.
+    servers.push_back(std::move(bro));
+    return true;
+}
+
+inline jason pack_gears_together() {
+    jason pack = jason::array();
+
+    for (const auto& bro : servers) {
+        for (auto gear : bro.gears) {
+            gear["name"] = bro.name + "." + gear["name"].get<std::string>();
+            pack.push_back(std::move(gear));
+        }
+    }
+
+    return pack;
 }
