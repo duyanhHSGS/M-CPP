@@ -59,4 +59,18 @@ this requires dev mode, check the test yourself and run this
 ```bash
 bash test-all.sh
 ```
-it will start sv, run python tests, and ctests
+it will start sv, run python tests, and ctests.
+
+## test results
+
+result is incredible! cpu not even in optimized mode btw
+native machine code really is sth!
+result of loadtesting, testing_load.py
+holy 6,582 RPS (debug mode btw)
+
+| clients | Req/sec | p95 | deformity rate |
+| ---: | ---: | ---: | ---: |
+| 1 | 5,525.99 | 0.22 ms | 0.00% |
+| 10 | 6,582.13 | 2.33 ms | 0.00% |
+| 50 | 5,870.98 | 13.33 ms | 0.00% |
+| 100 | 5,541.89 | 16.12 ms | 0.00% |
