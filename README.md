@@ -68,9 +68,11 @@ native machine code really is sth!
 result of loadtesting, testing_load.py
 holy 6,582 RPS (debug mode btw)
 
-| clients | Req/sec | p95 | deformity rate |
+| clients | Req/sec | p95 | deformity |
 | ---: | ---: | ---: | ---: |
 | 1 | 5,525.99 | 0.22 ms | 0.00% |
 | 10 | 6,582.13 | 2.33 ms | 0.00% |
 | 50 | 5,870.98 | 13.33 ms | 0.00% |
 | 100 | 5,541.89 | 16.12 ms | 0.00% |
+
+the jason jbg tests passed, check it yourself

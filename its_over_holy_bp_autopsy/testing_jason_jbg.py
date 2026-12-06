@@ -26,4 +26,39 @@ print("PASS: echo")
 assert rpc("banana")["error"]["code"] == -32601
 print("PASS: unknown method")
 
+# list the gears
+response = rpc("tools/list")
+print(response)
+
+# actually inject it
+# counter tool
+response = rpc(
+    "tools/call", {"name": "counter.get_accutane_10mg_count", "arguments": {}}
+)
+
+print(response)
+assert "result" in response
+assert not response["result"].get("isError", False)
+
+# tts
+response = rpc(
+    "tools/call",
+    {
+        "name": "tts.speak1",
+        "arguments": {"text": "USE DUTASTERIDE 0.5 miligrams RIGHT NOW"},
+    },
+)
+
+print(response)
+assert "result" in response
+assert not response["result"].get("isError", False)
+
+# tts speak 2, should be banned
+response = rpc(
+    "tools/call",
+    {"name": "tts.speak2", "arguments": {"text": "Dont use dutas, i changed my mind"}},
+)
+
+assert "error" in response
+
 print("ALL PASSED")
