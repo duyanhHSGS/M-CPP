@@ -35,8 +35,8 @@ target_link_libraries(m-cpp PRIVATE Threads::Threads nlohmann_json::nlohmann_jso
 target_include_directories(m-cpp PRIVATE "${INCLUDE_DIR}")
 
 # testing! it means surgerymaxxing (autopsy only, not implants sadly)
-if(BUILD_TESTING)
 include(CTest)
+if(BUILD_TESTING)
 file( GLOB_RECURSE MCPP_TEST_SOURCES 
     CONFIGURE_DEPENDS "${TEST_DIR}/*.cpp")
 foreach(TEST_SOURCE ${MCPP_TEST_SOURCES}) 
@@ -44,6 +44,7 @@ get_filename_component(
     TEST_NAME "${TEST_SOURCE}" NAME_WE # because linix 
 )
 add_executable(${TEST_NAME} "${TEST_SOURCE}")
+target_link_libraries(${TEST_NAME} PRIVATE Threads::Threads nlohmann_json::nlohmann_json)
 target_include_directories(${TEST_NAME} PRIVATE "${INCLUDE_DIR}")
 add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME}) #register ctest
 endforeach()

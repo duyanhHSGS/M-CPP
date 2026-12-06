@@ -87,17 +87,21 @@ inline const std::unordered_map<std::string_view, Handler>
         {"tools/list", &tools_list},
         {"tools/call", &tools_call}};
 
-inline jason mtn_ascend_to_barely_human(
-    std::string_view method,
-    const jason& id,
-    const jason& params) {
+inline jason mtn_ascend_to_barely_human(std::string_view method, const jason& id, const jason& params) {
+    // actually call the thing
     auto it = registry.find(method);
     // there is no method!
     if (it == registry.end()) return deformed_subhuman(3, id);
-
+    // Tongue still, posterior third, Let their words just pass me byyyy.
+    // Peptides, bone smash, If I botch, I think i'll suicideeee.
+    // Bless me, gandy, new bone new life redesigned.
+    // None to, mog us, ltn for the very last time!
+    auto result = it->second(params);                // call the func, holy iq
+    if (method == "tools/call" && result.is_null())  // mog academy
+        return deformed_subhuman(0, id);
     return jason{
         {"jsonrpc", "2.0"},
-        {"result", it->second(params)},  // call the func, holy iq
+        {"result", std::move(result)},
         {"id", id}};
 }
 
